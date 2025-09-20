@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Comunicaciones - Trabajo Final</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+      }
+
+      header {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .logo {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #667eea;
+        position: relative;
+        right: 50px;
+      }
+
+      .nav-menu {
+        display: flex;
+        list-style: none;
+        gap: 2rem;
+      }
+
+      .nav-item {
+        position: relative;
+        width: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .nav-link {
+        text-decoration: none;
+        color: #333;
+        font-weight: 500;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+      }
+
+      .nav-link:hover {
+        background: #667eea;
+        color: white;
+      }
+
+      /* Dropdown Styles */
+      .dropdown {
+        position: relative;
+      }
+
+      .dropdown-content {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background: white;
+        min-width: 200px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        overflow: hidden;
+        z-index: 1001;
+      }
+
+      .dropdown-content.show {
+        display: block;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .dropdown-item {
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+        transition: background 0.3s ease;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .dropdown-item:hover {
+        background: #f8f9ff;
+        color: #667eea;
+      }
+
+      .dropdown-item:last-child {
+        border-bottom: none;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      main {
+        margin-top: 80px;
+        padding: 2rem;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .hero {
+        text-align: center;
+        padding: 4rem 0;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 20px;
+        margin-bottom: 3rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .hero h1 {
+        font-size: 3rem;
+        color: #667eea;
+        margin-bottom: 1rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .hero p {
+        font-size: 1.2rem;
+        color: #666;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .section {
+        background: rgba(255, 255, 255, 0.9);
+        margin-bottom: 2rem;
+        padding: 2.5rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+      }
+
+      .section:hover {
+        transform: translateY(-5px);
+      }
+
+      .section h2 {
+        font-size: 2.2rem;
+        color: #667eea;
+        margin-bottom: 1.5rem;
+        border-bottom: 3px solid #667eea;
+        padding-bottom: 0.5rem;
+      }
+
+      .section h3 {
+        font-size: 1.4rem;
+        color: #764ba2;
+        margin: 1.5rem 0 0.5rem 0;
+      }
+
+      .section p {
+        margin-bottom: 1rem;
+        text-align: justify;
+        line-height: 1.8;
+      }
+
+      .section ul {
+        margin-left: 2rem;
+        margin-bottom: 1rem;
+      }
+
+      .section li {
+        margin-bottom: 0.5rem;
+        line-height: 1.6;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(5px);
+      }
+
+      .modal-content {
+        background-color: white;
+        margin: 5% auto;
+        padding: 2rem;
+        border-radius: 15px;
+        width: 80%;
+        max-width: 600px;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        animation: modalSlideIn 0.3s ease;
+      }
+
+      @keyframes modalSlideIn {
+        from {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: color 0.3s ease;
+      }
+
+      .close:hover {
+        color: #667eea;
+      }
+
+      .evidence-item {
+        background: #f8f9ff;
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+      }
+
+      .evidence-item h4 {
+        color: #667eea;
+        margin-bottom: 0.5rem;
+      }
+
+      .evidence-link {
+        display: inline-block;
+        margin-right: 1rem;
+        padding: 0.5rem 1rem;
+        background: #667eea;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        font-size: 0.9rem;
+        transition: background 0.3s ease;
+      }
+
+      .evidence-link:hover {
+        background: #5a67d8;
+      }
+
+      @media (max-width: 768px) {
+        nav {
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .nav-menu {
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .hero h1 {
+          font-size: 2rem;
+        }
+
+        .section {
+          padding: 1.5rem;
+        }
+
+        .modal-content {
+          width: 95%;
+          margin: 10% auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="logo">Comunicaciones</div>
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="#inicio" class="nav-link">Inicio</a>
+          </li>
+          <li class="nav-item">
+            <a href="#pilares" class="nav-link">4 Pilares</a>
+          </li>
+          <li class="nav-item"><a href="#tipos" class="nav-link">Tipos</a></li>
+          <li class="nav-item">
+            <a href="#objetivo" class="nav-link">Objetivo</a>
+          </li>
+          <li class="nav-item">
+            <a href="#formas" class="nav-link">Formas</a>
+          </li>
+          <li class="nav-item">
+            <a href="#funciones" class="nav-link">Funciones</a>
+          </li>
+          <li class="nav-item">
+            <a href="#no-verbal" class="nav-link">No Verbal</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a href="#" class="nav-link" id="evidenciasBtn">Evidencias</a>
+            <div class="dropdown-content" id="evidenciasDropdown">
+              <div class="dropdown-item" onclick="showEvidence('maria')">
+                Valery Restrepo
+              </div>
+              <div class="dropdown-item" onclick="showEvidence('juan')">
+                Steven Tobon
+              </div>
+              <div class="dropdown-item" onclick="showEvidence('ana')">
+                Santiago Arenas
+              </div>
+            </div>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <section id="inicio" class="hero">
+        <h1>Comunicaciones</h1>
+        <p>
+          Trabajo Final - Explorando los fundamentos de la comunicación humana y
+          sus diversas manifestaciones en nuestra sociedad contemporánea.
+        </p>
+      </section>
+
+      <section id="pilares" class="section">
+        <h2>Los 4 Pilares de la Comunicación</h2>
+        <p>
+          La comunicación efectiva se sustenta en cuatro pilares fundamentales
+          que garantizan la transmisión exitosa de mensajes:
+        </p>
+
+        <h3>1. Emisor</h3>
+        <p>
+          Es quien inicia el proceso comunicativo, codifica y transmite el
+          mensaje. Debe tener claridad en sus ideas y adaptar su mensaje al
+          receptor.
+        </p>
+
+        <h3>2. Receptor</h3>
+        <p>
+          Es quien recibe, decodifica e interpreta el mensaje. Su papel es
+          activo, ya que debe procesar la información y proporcionar
+          retroalimentación.
+        </p>
+
+        <h3>3. Mensaje</h3>
+        <p>
+          Es la información que se transmite. Debe ser claro, coherente y
+          adaptado al contexto y al receptor para lograr una comunicación
+          efectiva.
+        </p>
+
+        <h3>4. Canal</h3>
+        <p>
+          Es el medio físico por el cual se transmite el mensaje. Puede ser
+          oral, escrito, visual, digital, entre otros. La elección del canal
+          apropiado es crucial para el éxito comunicativo.
+        </p>
+      </section>
+
+      <section id="tipos" class="section">
+        <h2>Tipos de Comunicación</h2>
+        <p>La comunicación se puede clasificar según diferentes criterios:</p>
+
+        <h3>Según el Canal Utilizado:</h3>
+        <ul>
+          <li>
+            <strong>Comunicación Oral:</strong> Utiliza la palabra hablada,
+            permite retroalimentación inmediata
+          </li>
+          <li>
+            <strong>Comunicación Escrita:</strong> Utiliza símbolos gráficos,
+            permanece en el tiempo
+          </li>
+          <li>
+            <strong>Comunicación No Verbal:</strong> Gestos, posturas,
+            expresiones faciales
+          </li>
+        </ul>
+
+        <h3>Según la Dirección:</h3>
+        <ul>
+          <li>
+            <strong>Unidireccional:</strong> El mensaje fluye en una sola
+            dirección
+          </li>
+          <li>
+            <strong>Bidireccional:</strong> Existe intercambio de roles entre
+            emisor y receptor
+          </li>
+        </ul>
+
+        <h3>Según el Contexto:</h3>
+        <ul>
+          <li><strong>Formal:</strong> Sigue protocolos establecidos</li>
+          <li><strong>Informal:</strong> Espontánea y relajada</li>
+        </ul>
+      </section>
+
+      <section id="objetivo" class="section">
+        <h2>Objetivo de la Comunicación</h2>
+        <p>
+          Los objetivos principales de la comunicación son diversos y
+          fundamentales para la interacción humana:
+        </p>
+
+        <h3>Informar</h3>
+        <p>
+          Transmitir datos, hechos o conocimientos de manera clara y precisa
+          para aumentar el nivel de conocimiento del receptor.
+        </p>
+
+        <h3>Persuadir</h3>
+        <p>
+          Influir en las actitudes, creencias o comportamientos del receptor
+          para lograr un cambio de opinión o acción específica.
+        </p>
+
+        <h3>Entretener</h3>
+        <p>
+          Proporcionar diversión, placer o distracción al receptor a través del
+          mensaje transmitido.
+        </p>
+
+        <h3>Educar</h3>
+        <p>
+          Facilitar el aprendizaje y el desarrollo de habilidades o competencias
+          en el receptor.
+        </p>
+
+        <h3>Socializar</h3>
+        <p>
+          Establecer y mantener relaciones interpersonales, crear vínculos
+          sociales y fortalecer la cohesión grupal.
+        </p>
+      </section>
+
+      <section id="formas" class="section">
+        <h2>Formas de la Comunicación</h2>
+        <p>
+          La comunicación adopta diferentes formas según el contexto y los
+          participantes:
+        </p>
+
+        <h3>Comunicación Intrapersonal</h3>
+        <p>
+          Es el diálogo interno que mantenemos con nosotros mismos. Incluye
+          pensamientos, reflexiones y autoconversaciones que nos ayudan a
+          procesar información y tomar decisiones.
+        </p>
+
+        <h3>Comunicación Interpersonal</h3>
+        <p>
+          Ocurre entre dos o más personas de manera directa. Se caracteriza por
+          ser personal, íntima y permitir retroalimentación inmediata.
+        </p>
+
+        <h3>Comunicación Grupal</h3>
+        <p>
+          Se desarrolla dentro de grupos pequeños donde todos los miembros
+          pueden participar activamente en el intercambio de ideas.
+        </p>
+
+        <h3>Comunicación Masiva</h3>
+        <p>
+          Dirigida a grandes audiencias a través de medios de comunicación
+          masiva como televisión, radio, internet y prensa escrita.
+        </p>
+
+        <h3>Comunicación Organizacional</h3>
+        <p>
+          Se produce dentro de las organizaciones e instituciones, siguiendo
+          estructuras jerárquicas y protocolos establecidos.
+        </p>
+      </section>
+
+      <section id="funciones" class="section">
+        <h2>Funciones del Lenguaje</h2>
+        <p>
+          Según Roman Jakobson, el lenguaje cumple seis funciones principales:
+        </p>
+
+        <h3>Función Referencial o Denotativa</h3>
+        <p>
+          Se centra en el contexto y la información objetiva. Transmite datos y
+          hechos de manera neutral.
+        </p>
+        <p><em>Ejemplo: "La temperatura es de 25 grados Celsius"</em></p>
+
+        <h3>Función Emotiva o Expresiva</h3>
+        <p>
+          Expresa los sentimientos y emociones del emisor. Se centra en la
+          subjetividad del hablante.
+        </p>
+        <p><em>Ejemplo: "¡Qué alegría verte!"</em></p>
+
+        <h3>Función Conativa o Apelativa</h3>
+        <p>
+          Busca influir en el receptor, provocar una reacción o respuesta
+          específica.
+        </p>
+        <p><em>Ejemplo: "Cierra la puerta, por favor"</em></p>
+
+        <h3>Función Fática</h3>
+        <p>
+          Establece, mantiene o interrumpe el contacto comunicativo entre emisor
+          y receptor.
+        </p>
+        <p><em>Ejemplo: "¿Me escuchas?" "Hola, ¿cómo estás?"</em></p>
+
+        <h3>Función Metalingüística</h3>
+        <p>
+          El lenguaje se refiere a sí mismo, explica o aclara aspectos del
+          propio código lingüístico.
+        </p>
+        <p><em>Ejemplo: "La palabra 'casa' es un sustantivo"</em></p>
+
+        <h3>Función Poética o Estética</h3>
+        <p>
+          Se centra en la forma del mensaje, en cómo se dice algo más que en qué
+          se dice.
+        </p>
+        <p><em>Ejemplo: "En abril, aguas mil" (refrán con rima)</em></p>
+      </section>
+
+      <section id="no-verbal" class="section">
+        <h2>Comunicación No Verbal</h2>
+        <p>
+          La comunicación no verbal complementa y a veces contradice el mensaje
+          verbal. Incluye:
+        </p>
+
+        <h3>Kinésica (Lenguaje Corporal)</h3>
+        <ul>
+          <li>
+            <strong>Gestos:</strong> Movimientos de manos y brazos que acompañan
+            o sustituyen palabras
+          </li>
+          <li>
+            <strong>Posturas:</strong> Posición del cuerpo que refleja actitudes
+            y estados emocionales
+          </li>
+          <li>
+            <strong>Expresiones faciales:</strong> Movimientos del rostro que
+            expresan emociones
+          </li>
+          <li>
+            <strong>Contacto visual:</strong> Miradas que establecen conexión y
+            transmiten intenciones
+          </li>
+        </ul>
+
+        <h3>Proxémica (Uso del Espacio)</h3>
+        <ul>
+          <li><strong>Distancia íntima:</strong> 0-45 cm (familia, pareja)</li>
+          <li>
+            <strong>Distancia personal:</strong> 45-120 cm (amigos cercanos)
+          </li>
+          <li>
+            <strong>Distancia social:</strong> 120-360 cm (conocidos, trabajo)
+          </li>
+          <li>
+            <strong>Distancia pública:</strong> más de 360 cm (conferencias,
+            espectáculos)
+          </li>
+        </ul>
+
+        <h3>Paralenguaje</h3>
+        <p>
+          Elementos vocales no verbales como el tono, volumen, ritmo, pausas y
+          entonación que modifican el significado del mensaje verbal.
+        </p>
+
+        <h3>Cronémica</h3>
+        <p>
+          El uso del tiempo en la comunicación. La puntualidad, la duración de
+          las conversaciones y los silencios comunican mensajes importantes.
+        </p>
+      </section>
+    </main>
+
+    <div id="evidenceModal" class="modal">
+      <div class="modal-content" id="maria-modal" style="display: none">
+        <span class="close">&times;</span>
+        <h2>Evidencias de Valery Restrepo</h2>
+        <div
+          style="
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: #f0f4ff;
+            border-radius: 8px;
+          "
+        >
+          <h3>Enlaces principales:</h3>
+          <a href="./evidencias/valery/pelicula.docx" target="_blank" class="evidence-link">Pelicula</a>
+          <a href="./evidencias/valery/FUNCION-EMOTIVA.pdf" target="_blank" class="evidence-link">Funcion Emotiva</a>
+          <a href="./evidencias/valery/Kinesica-El-Lenguaje-Corporal.pdf" target="_blank" class="evidence-link">Lenguaje Corporal</a>
+          <a href="./evidencias/valery/tipos.docx" target="_blank" class="evidence-link">Tipos de Comunicacion</a>
+        </div>
+        <div class="evidence-item">
+          <h4>Sobre Mi</h4>
+          <p>
+            Me llamo Valery Restrepo Álvarez, tengo 18 años, soy alta, de
+            contextura delgada, uso gafas y tengo el cabello de largo medio. Una
+            de las cosas que más disfruto es la lectura, especialmente sobre el
+            absurdismo, porque me gusta explorar ideas que cuestionan la
+            existencia y la condición humana. Convivo con tres mascotas: dos
+            perros llamados Simón y Canelo, y un gato llamado Tom. También
+            disfruto ver series, sobre todo de comedia, ya que se me hacen más
+            entretenidas. En cuanto al cine, mis favoritas son las películas de
+            romance y todo lo relacionado con este género, porque me parecen
+            interesantes y con historias cargadas de sentimientos. Me gusta el
+            maquillaje y en mis tiempos libres experimento con diferentes
+            estilos. Además, disfruto jugar en el PC y en el celular; mis juegos
+            favoritos son Los Sims y Roblox.
+          </p>
+        </div>
+        <div class="evidence-item">
+          <h4>La Comunicacion</h4>
+          <p>
+            La comunicación es el proceso mediante el cual las personas
+            transmiten y comparten ideas, emociones, conocimientos o
+            información. No se limita únicamente a las palabras, también incluye
+            gestos, expresiones, imágenes y hasta silencios, que nos permiten
+            expresar lo que pensamos y sentimos. Su importancia radica en que es
+            la base de la convivencia humana: gracias a ella podemos
+            entendernos, resolver problemas, tomar decisiones en conjunto y
+            fortalecer nuestras relaciones personales, académicas y laborales.
+            En otras palabras, la comunicación es esencial para el desarrollo
+            individual y social, ya que nos conecta con los demás y hace posible
+            la construcción de una sociedad más organizada y colaborativa.
+          </p>
+        </div>
+        <div class="evidence-item">
+          <h4>Reflexion</h4>
+          <p>Durante mucho tiempo mi hermano y yo discutíamos por cualquier cosa. Decidí implementar un ejercicio de comunicación: escucharlo sin interrumpir durante cinco minutos y luego repetir con mis propias palabras lo que entendí. Al principio fue incómodo, pero poco a poco ambos nos sentimos más comprendidos. Ahora nuestras conversaciones son más tranquilas y hemos reducido las discusiones innecesarias.</p>
+        </div>
+      </div>
+
+      <div class="modal-content" id="juan-modal" style="display: none">
+        <span class="close">&times;</span>
+        <h2>Evidencias de Steven Tobon</h2>
+        <div
+          style="
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: #f0f4ff;
+            border-radius: 8px;
+          "
+        >
+          <h3>Enlaces principales:</h3>
+          <a href="./evidencias/steven/Funcion-Referencial.pdf" target="_blank" class="evidence-link">Funcion Referencial</a>
+          <a href="./evidencias/steven/Microexpresiones.pdf" target="_blank" class="evidence-link">Microexpresiones</a>
+          <a href="./evidencias/steven/Pelicula-escenas.pdf" target="_blank" class="evidence-link">Escenas Pelicula</a>
+          <a href="./evidencias/steven/Sapa-caramelo_Steven-tobon.docx" target="_blank" class="evidence-link">Cuento</a>
+          <a href="./evidencias/steven/tipos.docx" target="_blank" class="evidence-link">Tipos Comunicacion</a>
+        </div>
+        <div class="evidence-item">
+          <h4>Sobre Mi</h4>
+          <p>
+            Me llamo Steven Tobon Londoño, tengo 19 años, vivo en Medellín y mis pasatiempos
+            favoritos son jugar videojuegos, ver películas y series, escuchar música y salir con mis amigos.
+            Me considero una persona amigable, responsable y creativa. Me gusta aprender sobre programacion
+            ya que desde pequeño he tenido interes en la tecnologia y como funcionan las cosas.
+            En el futuro me gustaria trabajar en el campo de la tecnologia, ya sea como desarrollador de software
+            o desarrollador de inteligencia artificial.
+          </p>
+        </div>
+        <div class="evidence-item">
+          <h4>La Comunicacion</h4>
+          <p>La comunicación es el proceso mediante el cual las personas
+            transmiten y comparten ideas, emociones, conocimientos o
+            información. No se limita únicamente a las palabras, también incluye
+            gestos, expresiones, imágenes y hasta silencios, que nos permiten
+            expresar lo que pensamos y sentimos. Su importancia radica en que es
+            la base de la convivencia humana: gracias a ella podemos
+            entendernos, resolver problemas, tomar decisiones en conjunto y
+            fortalecer nuestras relaciones personales, académicas y laborales.
+            En otras palabras, la comunicación es esencial para el desarrollo
+            individual y social, ya que nos conecta con los demás y hace posible
+            la construcción de una sociedad más organizada y colaborativa.</p>
+        </div>
+        <div class="evidence-item">
+          <h4>Reflexion</h4>
+          <p>Con mi padre casi no hablaba más allá de lo cotidiano. Decidí proponer un “espacio de comunicación” los viernes en la noche, donde ambos apagábamos el celular y conversábamos sobre la semana. El ejercicio empezó como una obligación, pero con el tiempo se volvió un hábito esperado. Ahora sentimos más cercanía y logramos resolver pequeños conflictos sin acumularlos.</p>
+        </div>
+      </div>
+
+      <div class="modal-content" id="ana-modal" style="display: none">
+        <span class="close">&times;</span>
+        <h2>Evidencias de Sebastian Arenas</h2>
+        <div
+          style="
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: #f0f4ff;
+            border-radius: 8px;
+          "
+        >
+          <h3>Enlaces principales:</h3>
+          <a href="./evidencias/sebastian/tipos.docx" target="_blank" class="evidence-link">Tipos Comunicacion</a>
+          <a href="./evidencias/sebastian/Funcion-Poetica.pptx" target="_blank" class="evidence-link">Funcion Poetica</a>
+          <a href="./evidencias/sebastian/No-Verbal.pdf" target="_blank" class="evidence-link">No Verbal</a>
+          <a href="./evidencias/sebastian/escenas.docx" target="_blank" class="evidence-link">Escenas Pelicula</a>
+          <a href="./evidencias/sebastian/cuento.pdf" target="_blank" class="evidence-link">Cuento</a>
+        </div>
+        <div class="evidence-item">
+          <h4>Sobre Mi</h4>
+          <p>Soy Sebastian Arenas, estudiante de Analisis y desarollo de software, mis pasatiempos son el boxeo, el rugby y salir con amigos. soy extrovertido, positivo y energico. me encanta expresarme y tener conversaciones profundas eh interesantes, de ahi mi amor por la comunicacion y el area en general, para mi no hay nada mejor que una buena conversación y conocer personas nuevas.</p>
+        </div>
+        <div class="evidence-item">
+          <h4>La Comunicacion</h4>
+          <p>
+            La comunicación es el proceso mediante el cual las personas
+            transmiten y comparten ideas, emociones, conocimientos o
+            información. No se limita únicamente a las palabras, también incluye
+            gestos, expresiones, imágenes y hasta silencios, que nos permiten
+            expresar lo que pensamos y sentimos. Su importancia radica en que es
+            la base de la convivencia humana: gracias a ella podemos
+            entendernos, resolver problemas, tomar decisiones en conjunto y
+            fortalecer nuestras relaciones personales, académicas y laborales.
+            En otras palabras, la comunicación es esencial para el desarrollo
+            individual y social, ya que nos conecta con los demás y hace posible
+            la construcción de una sociedad más organizada y colaborativa.
+          </p>
+        </div>
+        <div class="evidence-item">
+          <h4>Reflexión</h4>
+          <p>
+            Con mi madre me costaba expresar lo que sentía sin que se generaran malentendidos. Por eso creamos una libreta en la que cada noche escribíamos un mensaje breve sobre cómo nos habíamos sentido en el día. Con el tiempo, esa práctica fortaleció la confianza y nos ayudó a hablar en persona con mayor claridad. La libreta se convirtió en un puente para mejorar nuestra relación.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document
+        .getElementById("evidenciasBtn")
+        .addEventListener("click", function (e) {
+          e.preventDefault();
+          const dropdown = document.getElementById("evidenciasDropdown");
+          dropdown.classList.toggle("show");
+        });
+
+      // Cerrar dropdown al hacer clic fuera
+      window.addEventListener("click", function (e) {
+        if (!e.target.matches("#evidenciasBtn")) {
+          const dropdown = document.getElementById("evidenciasDropdown");
+          if (dropdown.classList.contains("show")) {
+            dropdown.classList.remove("show");
+          }
+        }
+      });
+
+      function showEvidence(member) {
+        const allModals = document.querySelectorAll(".modal-content");
+        allModals.forEach((modal) => (modal.style.display = "none"));
+
+        const targetModal = document.getElementById(member + "-modal");
+        const modal = document.getElementById("evidenceModal");
+
+        targetModal.style.display = "block";
+        modal.style.display = "block";
+
+        document.getElementById("evidenciasDropdown").classList.remove("show");
+      }
+
+      const modal = document.getElementById("evidenceModal");
+      const closeBtns = document.getElementsByClassName("close");
+
+      Array.from(closeBtns).forEach((btn) => {
+        btn.onclick = function () {
+          modal.style.display = "none";
+        };
+      });
+
+      window.onclick = function (event) {
+        if (event.target == modal) {
+          modal.style.display = "none";
+        }
+      };
+
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute("href"));
+          if (target) {
+            target.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
+          }
+        });
+      });
+
+      window.addEventListener("scroll", function () {
+        const header = document.querySelector("header");
+        if (window.scrollY > 100) {
+          header.style.background = "rgba(255, 255, 255, 0.98)";
+        } else {
+          header.style.background = "rgba(255, 255, 255, 0.95)";
+        }
+      });
+    </script>
+  </body>
+</html>
